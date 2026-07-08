@@ -1,0 +1,21 @@
+AAROGYA-DHRUVA — Maternal Health Risk Classifier
+============================================================
+Dataset: UCI Maternal Health Risk (n=1014)
+Source: https://archive.ics.uci.edu/dataset/863/maternal+health+risk
+Features: ['Age', 'SystolicBP', 'DiastolicBP', 'BS', 'BodyTemp', 'HeartRate']
+Test split: 20%
+
+Test Accuracy:  0.8719
+Precision:      0.8798
+Recall:         0.8719
+F1-Score:       0.8735
+
+              precision    recall  f1-score   support
+
+   high risk       0.96      0.93      0.94        55
+    low risk       0.92      0.83      0.87        81
+    mid risk       0.77      0.88      0.82        67
+
+    accuracy                           0.87       203
+   macro avg       0.88      0.88      0.88       203
+weighted avg       0.88      0.87      0.87       203

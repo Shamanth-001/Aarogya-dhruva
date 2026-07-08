@@ -1,0 +1,34 @@
+# ============================================================
+# AAROGYA-DHRUVA — Docker Compose Orchestration
+# ============================================================
+version: '3.8'
+
+services:
+  # 1. FastAPI Edge Triage Server
+  api:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: aarogya_triage_api
+    ports:
+      - "8000:8000"
+    environment:
+      - OFFLINE_MODE=true
+      - LLM_MODEL_PATH=/app/models/phi3-asha-merged
+      - VIT_MODEL_PATH=/app/models/vit_anemia/mobilevit_anemia_int8.onnx
+    volumes:
+      - ../models:/app/models
+    restart: unless-stopped
+
+  # 2. Federated Learning Server
+  fl-server:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: aarogya_fl_server
+    command: ["python", "-m", "federated.server", "--port", "8080", "--rounds", "5"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../models:/app/models
+    restart: unless-stopped

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ಆರೋಗ್ಯ-ಧ್ರುವ | Aarogya-Dhruva — ASHA Triage Dashboard</title>
+    <meta name="description" content="Offline maternal health triage for ASHA workers — Federated LLM + Vision Transformer">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated background grid and glows -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-main">
+                <div class="logo-area">
+                    <span class="logo-icon">🩺</span>
+                    <div>
+                        <h1 class="title-kn">ಆರೋಗ್ಯ-ಧ್ರುವ</h1>
+                        <h2 class="title-en">Aarogya-Dhruva</h2>
+                    </div>
+                </div>
+                <div class="connection-status">
+                    <div class="mode-toggle-container">
+                        <label class="switch">
+                            <input type="checkbox" id="api-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span id="mode-label">Offline Simulation</span>
+                    </div>
+                    <div class="status-badge connected" id="connection-badge">
+                        <span class="pulse-dot"></span>
+                        <span id="status-text">Ready</span>
+                    </div>
+                </div>
+            </div>
+            <p class="subtitle">ASHA Maternal Health Triage · AI-Powered · Offline First</p>
+            <div class="tech-badges">
+                <span class="badge">🤖 GradientBoosting (UCI Dataset)</span>
+                <span class="badge">👁️ MobileViT Anemia</span>
+                <span class="badge">📚 ChromaDB RAG</span>
+                <span class="badge">📊 SHAP Explainability</span>
+                <span class="badge">🔒 Offline-First</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace-grid">
+            <!-- Left Panel: Vitals and Image Inputs -->
+            <section class="card glass-card input-panel">
+                <div class="card-header">
+                    <div class="card-icon">📋</div>
+                    <div>
+                        <h3>Patient Vitals & Vitals</h3>
+                        <p class="card-subtitle">ಮಹಿಳೆಯ ವಿವರಗಳ ದಾಖಲಾತಿ</p>
+                    </div>
+                </div>
+
+                <form id="triage-form" onsubmit="event.preventDefault();">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label for="input-age">Maternal Age (ವಯಸ್ಸು)</label>
+                            <input type="number" id="input-age" min="12" max="60" value="26" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="input-week">Gestational Week (ವಾರ)</label>
+                            <input type="number" id="input-week" min="1" max="45" value="28" required>
+                        </div>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label for="input-systolic">Systolic BP (ರಕ್ತದೊತ್ತಡ - ಮೇಲಿನ)</label>
+                            <input type="number" id="input-systolic" min="50" max="250" value="120" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="input-diastolic">Diastolic BP (ರಕ್ತದೊತ್ತಡ - ಕೆಳಗಿನ)</label>
+                            <input type="number" id="input-diastolic" min="30" max="160" value="80" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-hb">Hemoglobin (Hb g/dL - ಐಚ್ಛಿಕ)</label>
+                        <div class="input-with-action">
+                            <input type="number" id="input-hb" min="2" max="20" step="0.1" placeholder="Not tested">
+                            <span class="input-unit">g/dL</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-symptoms">Symptoms & Complaints (ಲಕ್ಷಣಗಳು)</label>
+                        <textarea id="input-symptoms" placeholder="e.g. bleeding, severe headache, swollen legs, ತಲೆನೋವು, ಕಾಲು ಊತ..."></textarea>
+                    </div>
+
+                    <!-- Vision Section -->
+                    <div class="vision-section">
+                        <label>Anemia Screening from Eye Conjunctiva / Palm</label>
+                        <p class="helper-text">ಮಾಧ್ಯಮ ವಿಶ್ಲೇಷಣೆ (ಮೊಬೈಲ್ ViT ಮಾದರಿ)</p>
+                        
+                        <div class="camera-simulator">
+                            <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('image-upload').click()">
+                                <span class="drop-icon">📷</span>
+                                <span class="drop-text">Click to Capture or Select Image</span>
+                            </div>
+                            
+                            <div class="preset-images">
+                                <button type="button" class="preset-btn" onclick="selectPreset('severe')">Sample: Severe Anemia</button>
+                                <button type="button" class="preset-btn" onclick="selectPreset('normal')">Sample: Normal Eye</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submit-triage-btn">
+                        <span>Evaluate Triage (ಮೌಲ್ಯಮಾಪನ ಮಾಡಿ)</span>
+                        <span class="btn-shine"></span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Panel: Dynamic Triage Dashboard Output -->
+            <section class="result-panel">
+                <!-- Idle State -->
+                <div class="card glass-card idle-state" id="result-idle">
+                    <div class="idle-icon">⚡</div>
+                    <h3>Waiting for Evaluation</h3>
+                    <p>Enter patient vitals, symptoms, or upload a conjunctiva scan to trigger rule-based override and AI inference.</p>
+                </div>
+
+                <!-- Evaluated State -->
+                <div class="evaluated-container" id="result-evaluated" style="display: none;">
+                    <!-- Alert Banner -->
+                    <div class="triage-banner" id="triage-card">
+                        <div class="banner-content">
+                            <span class="alert-icon" id="triage-icon">🚨</span>
+                            <div>
+                                <h3 id="triage-risk-title">RED - CRITICAL</h3>
+                                <p id="triage-score-text">Risk Score: 0.95</p>
+                            </div>
+                        </div>
+                        <div class="referral-alert-btn" id="sms-btn-container" style="display: none;">
+                            <button class="sms-referral-btn" onclick="sendMockSMS()">🚨 Send Referral SMS</button>
+                        </div>
+                    </div>
+
+                    <!-- Flags and Clinical Override -->
+                    <div class="card glass-card margin-top">
+                        <h4 class="section-title">Triggered Clinical Flags</h4>
+                        <ul class="flags-list" id="triage-flags">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Bilingual Explanations -->
+                    <div class="card glass-card margin-top">
+                        <h4 class="section-title">AI explanation (ನಿರ್ಧಾರದ ವಿವರಣೆ)</h4>
+                        
+                        <div class="explanation-box lang-en">
+                            <span class="lang-tag">English</span>
+                            <p id="explain-en">Retrieving explanation...</p>
+                        </div>
+                        
+                        <div class="explanation-box lang-kn margin-top-sm">
+                            <span class="lang-tag">ಕನ್ನಡ</span>
+                            <p id="explain-kn">ವಿವರಣೆ ಪಡೆಯಲಾಗುತ್ತಿದೆ...</p>
+                        </div>
+
+                        <!-- SHAP Token Importances -->
+                        <div class="xai-tokens-container margin-top">
+                            <h5>Key Influential Tokens (SHAP):</h5>
+                            <div class="token-list" id="xai-tokens">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GradCAM Heatmap Output -->
+                    <div class="card glass-card margin-top" id="gradcam-card" style="display: none;">
+                        <h4 class="section-title">MobileViT GradCAM Feature Activation</h4>
+                        <div class="gradcam-container">
+                            <div class="gradcam-viewer">
+                                <img id="gradcam-image" src="" alt="Eye conjunctiva screen">
+                                <canvas id="gradcam-overlay"></canvas>
+                            </div>
+                            <div class="gradcam-metrics">
+                                <h5>Eye Screening Output:</h5>
+                                <div class="metric-row">
+                                    <span>Predicted Hemoglobin:</span>
+                                    <strong id="gradcam-hb">6.4 g/dL</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>Anemia Category:</span>
+                                    <span class="status-pill status-red" id="gradcam-risk">Severe</span>
+                                </div>
+                                <p class="gradcam-desc">The heatmap highlights the conjunctival pallor zone, which correlates with low hemoglobin levels in clinical validation.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RAG Guidelines -->
+                    <div class="card glass-card margin-top">
+                        <h4 class="section-title">Retrieved Reference Guidelines (MoHFW)</h4>
+                        <div class="rag-list" id="rag-context-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="triage.js"></script>
+</body>
+</html>

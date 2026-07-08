@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+*.env.local
+
+# Models (large files - use Git LFS or download separately)
+*.onnx
+*.bin
+*.safetensors
+*.gguf
+*.pt
+*.pth
+models/phi3-*/
+models/vit_anemia/*.onnx
+
+# Data & indices
+*.index
+mohfw_faiss.index
+mohfw_chunks.json
+*.db
+*.sqlite3
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+wandb/
+runs/
+lightning_logs/
+
+# Node (mobile_app)
+mobile_app/node_modules/
+mobile_app/.expo/
+mobile_app/android/
+mobile_app/ios/
+
+# Docker
+*.pid
+
+# Training outputs
+phi3-asha-*/
+checkpoints/
+outputs/

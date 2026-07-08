@@ -1,0 +1,126 @@
+## MoHFW / LaQshya / WHO Maternal Health Guidelines — RAG Corpus
+## Source: Government of India Ministry of Health and Family Welfare
+## Compiled for offline ASHA worker clinical decision support
+
+### CHAPTER 1: ANTENATAL CARE (ANC) SCHEDULE
+
+The Government of India recommends a minimum of 4 antenatal care visits during pregnancy. The first visit should occur within 12 weeks of pregnancy for early registration, baseline investigations, and risk assessment.
+
+First ANC Visit (Before 12 weeks): Register pregnancy at Sub-Centre or PHC. Record baseline weight, height, blood pressure. Order Hemoglobin estimation, blood group, Rh typing, urine albumin and sugar, HIV and VDRL screening. Provide Tetanus Toxoid (TT) first dose. Start Iron Folic Acid (IFA) supplementation — one tablet of 100mg elemental iron + 500mcg folic acid daily for minimum 180 days. Counsel on danger signs, nutrition, rest, and birth preparedness.
+
+Second ANC Visit (14-26 weeks): Monitor weight gain and blood pressure. Administer TT second dose. Continue IFA supplementation. Screen for Gestational Diabetes Mellitus (GDM) at 24-28 weeks using 75g Oral Glucose Tolerance Test (OGTT). Fasting glucose ≥92 mg/dL, 1-hour ≥180 mg/dL, or 2-hour ≥153 mg/dL indicates GDM. Start Medical Nutrition Therapy (MNT); if uncontrolled, initiate insulin. Refer high-risk cases to District Hospital.
+
+Third ANC Visit (28-34 weeks): Recheck hemoglobin. If Hb < 11 g/dL, increase IFA dosage or switch to parenteral iron. Monitor blood pressure for signs of preeclampsia. Assess fetal growth and fetal heart rate using a fetoscope or handheld Doppler. Counsel on birth preparedness and complication readiness plan.
+
+Fourth ANC Visit (36+ weeks): Assess fetal presentation (cephalic, breech, transverse). If non-cephalic presentation at 36+ weeks, plan for institutional delivery. Review birth plan, transport arrangement, blood donor identification. Assess for signs of preterm labor. If BP ≥ 140/90, refer to FRU for evaluation of preeclampsia.
+
+### CHAPTER 2: HYPERTENSIVE DISORDERS IN PREGNANCY
+
+Chronic Hypertension: BP ≥ 140/90 mmHg before 20 weeks gestation or pre-existing hypertension. Manage with methyldopa 250mg orally 2-3 times daily. Monitor BP weekly. If BP rises above 160/110, refer to higher facility.
+
+Gestational Hypertension: New onset BP ≥ 140/90 after 20 weeks without proteinuria. Monitor closely. Bed rest, repeat BP measurement after 4 hours. If persistent, start methyldopa. If proteinuria develops, reclassify as preeclampsia.
+
+Preeclampsia (Non-Severe): BP ≥ 140/90 after 20 weeks WITH proteinuria (≥ 1+ on dipstick) or end-organ dysfunction. Symptoms: headache, visual disturbances, epigastric pain. Management: Admit to facility with 24-hour monitoring capability. Start antihypertensive therapy. Plan delivery at 37 weeks if stable.
+
+Severe Preeclampsia: BP ≥ 160/110 mmHg OR any of the following: persistent severe headache, visual disturbances (blurred vision, scotomata), right upper quadrant or epigastric pain, pulmonary edema, oliguria (< 400ml/24 hours), elevated serum creatinine, thrombocytopenia (platelets < 100,000), elevated liver enzymes. MANAGEMENT: This is a MEDICAL EMERGENCY. Administer MgSO4 loading dose: 4g IV over 15-20 minutes PLUS 5g IM in each buttock. Maintenance: 5g IM every 4 hours for 24 hours. Antihypertensive: Labetalol 20mg IV or Nifedipine 10mg oral. Plan delivery within 24-48 hours. Refer to FRU/District Hospital IMMEDIATELY.
+
+Eclampsia: Occurrence of generalized tonic-clonic seizures in a woman with preeclampsia. MANAGEMENT: Secure airway, position in left lateral recovery position, protect from injury. Administer MgSO4 (Pritchard regimen) — same as severe preeclampsia dosing. After seizure control, plan delivery as soon as maternal condition is stabilized. Monitor vital signs every 15 minutes. Keep calcium gluconate 1g (10ml of 10% solution) ready as MgSO4 antidote. Watch for signs of magnesium toxicity: absent knee reflexes, respiratory depression (< 16 breaths/minute), urine output < 30ml/hour.
+
+### CHAPTER 3: ANEMIA IN PREGNANCY
+
+Normal hemoglobin in pregnancy: ≥ 11 g/dL. Classification of anemia:
+- Mild anemia: Hb 10.0 - 10.9 g/dL
+- Moderate anemia: Hb 7.0 - 9.9 g/dL
+- Severe anemia: Hb < 7.0 g/dL
+
+Mild Anemia Management: Oral Iron Folic Acid — 2 tablets daily (200mg elemental iron + 1mg folic acid). Dietary counseling: green leafy vegetables, jaggery, dates, pomegranate. Recheck Hb after 1 month. If no improvement, investigate for worm infestation, malaria, or thalassemia trait.
+
+Moderate Anemia Management: Oral iron as above. If non-compliant with oral iron or Hb does not improve by 1 g/dL in 1 month, switch to IV Iron Sucrose. Dose: Calculate total deficit using formula: Body weight (kg) × (Target Hb – Actual Hb) × 2.4 + 500mg for stores. Administer 200mg IV Iron Sucrose diluted in 100ml Normal Saline over 30 minutes, repeat every alternate day until total dose delivered. Monitor for anaphylaxis for 30 minutes after each infusion.
+
+Severe Anemia Management (Hb < 7 g/dL): This is a MEDICAL EMERGENCY in pregnancy. Refer to District Hospital / FRU immediately. Assessment: Check for signs of decompensation — tachycardia (pulse > 100/min), tachypnea, pedal edema, facial puffiness. If decompensated: Packed Red Blood Cell (PRBC) transfusion — 1 unit at a time, slowly, with Furosemide 20mg IV to prevent fluid overload. Target: raise Hb by 1-2 g/dL only. If compensated and > 36 weeks: Plan delivery, keep cross-matched blood ready. If compensated and < 36 weeks: IV Iron Sucrose plus close monitoring.
+
+### CHAPTER 4: OBSTETRIC EMERGENCIES — DANGER SIGNS
+
+The following are danger signs that require IMMEDIATE referral to First Referral Unit (FRU) or District Hospital. ASHA workers must identify these and activate emergency transport:
+
+1. Vaginal Bleeding: Any bleeding during pregnancy is abnormal. In first trimester: may indicate threatened/inevitable abortion or ectopic pregnancy. In third trimester: may indicate placenta previa or abruptio placentae. DO NOT perform vaginal examination. Lay patient flat, keep warm, establish IV line with Normal Saline if possible, transport immediately.
+
+2. Convulsions/Fits: Likely eclampsia. Position on left side, protect from injury, clear airway. Administer MgSO4 if trained. Transport immediately to FRU.
+
+3. Severe Headache with Blurred Vision: Warning sign of severe preeclampsia/imminent eclampsia. Check BP if possible. Rest in quiet dark room. Refer urgently.
+
+4. High Fever (> 38.5°C / 101.3°F): May indicate chorioamnionitis (infection of amniotic fluid), puerperal sepsis, malaria, or urinary tract infection. Start empirical antibiotics if available. Tepid sponging. Transport to PHC/FRU.
+
+5. Reduced or Absent Fetal Movement: If the mother reports fewer than 10 fetal movements in 12 hours, or no movement for 2+ hours after a meal, suspect fetal distress. Auscultate fetal heart rate if Doppler available. Normal FHR: 120-160 bpm. Refer if FHR < 110 or > 160. If no FHR detected, refer urgently for confirmation.
+
+6. Premature Rupture of Membranes (PROM): Sudden gush or persistent leaking of clear fluid from vagina. Confirm by pH test if available. If < 37 weeks (Preterm PROM): Refer to higher center for antenatal corticosteroids and tocolysis. If > 37 weeks: Assess for labor, manage at PHC if progressing normally, refer if not in labor within 12-24 hours due to infection risk.
+
+7. Severe Abdominal Pain: May indicate placental abruption (pain with or without bleeding, rigid uterus), ruptured uterus (previous cesarean scar), or ectopic pregnancy (first trimester). All require EMERGENCY surgical intervention. Transport IMMEDIATELY.
+
+### CHAPTER 5: POSTPARTUM HEMORRHAGE (PPH)
+
+Primary PPH: Blood loss > 500ml after vaginal delivery or > 1000ml after cesarean section within 24 hours of delivery.
+
+Active Management of Third Stage of Labor (AMTSL) — Prevention:
+1. Oxytocin 10 IU IM within 1 minute of delivery of baby
+2. Controlled cord traction
+3. Uterine massage after placenta delivery
+
+PPH Management Protocol (If bleeding occurs):
+1. Call for help, ensure IV access with two large-bore cannulas
+2. Rub up the uterus (bimanual uterine compression)
+3. Oxytocin 20 IU in 500ml Ringer's Lactate, run fast (60 drops/minute)
+4. If bleeding continues: Misoprostol 800mcg sublingual
+5. If still bleeding: Bimanual uterine compression, uterine balloon tamponade
+6. If all above fail: Surgical intervention (B-Lynch suture, hysterectomy) — REFER to FRU/DH
+7. Keep patient warm, elevate legs, monitor pulse and BP every 15 minutes
+8. Transfuse blood if available and Hb < 7 or signs of shock
+
+### CHAPTER 6: NUTRITION AND COUNSELING
+
+Caloric Requirements: Pregnant women need approximately 350 extra kcal/day in the second trimester and 500 extra kcal/day in the third trimester. Protein requirement: 78g/day (vs. 55g normally). Calcium: 1200mg/day (milk, ragi, sesame seeds). Ensure minimum 3 meals + 2 snacks daily.
+
+Weight Gain Targets:
+- Underweight (BMI < 18.5): 12.5 - 18 kg total
+- Normal weight (BMI 18.5-24.9): 11.5 - 16 kg total
+- Overweight (BMI 25-29.9): 7 - 11.5 kg total
+- Obese (BMI ≥ 30): 5 - 9 kg total
+
+Micronutrient Supplementation: IFA (Iron + Folic Acid) daily, Calcium 500mg twice daily from 14 weeks to delivery. Adequate rest (minimum 8 hours sleep + 2 hours afternoon rest). Avoid heavy physical work in third trimester. At least one additional meal per day compared to non-pregnant state.
+
+### CHAPTER 7: BIRTH PREPAREDNESS AND COMPLICATION READINESS (BPCR)
+
+Every pregnant woman and her family should prepare a birth plan by 8th month of pregnancy:
+1. Identify skilled birth attendant and facility for delivery
+2. Arrange transport (108 ambulance helpline, or private vehicle)
+3. Save money for emergency expenses (minimum Rs. 5000 recommended)
+4. Identify blood donors (minimum 2 compatible donors)
+5. Identify decision-maker who will accompany to hospital
+6. Keep important documents ready: ANC card, Aadhaar card, Janani Suraksha Yojana (JSY) card
+7. Pack delivery bag: clean clothes for mother and baby, sanitary pads, plastic sheet
+
+Janani Suraksha Yojana (JSY): Government scheme providing Rs. 1400 cash incentive for institutional delivery in rural areas. ASHA worker receives Rs. 600 for facilitating institutional delivery. Register eligible women and facilitate claims through Sub-Centre ANM.
+
+### CHAPTER 8: INDICATIONS FOR REFERRAL
+
+Refer from Sub-Centre to PHC:
+- Hb < 11 g/dL for iron supplementation adjustment
+- Blood sugar abnormalities for GDM evaluation
+- Any complaints of headache, swelling, or reduced fetal movement
+
+Refer from PHC to FRU/District Hospital:
+- BP ≥ 140/90 (preeclampsia evaluation)
+- Hb < 7 g/dL (severe anemia — may need transfusion)
+- Malpresentation at 36+ weeks (planned cesarean)
+- Previous cesarean section (planned repeat cesarean)
+- Antepartum hemorrhage
+- Preterm labor (< 37 weeks)
+- Premature rupture of membranes
+- Eclampsia/seizures
+- Obstructed labor
+
+Refer from FRU to District Hospital / Medical College:
+- Eclampsia not responding to MgSO4
+- DIC (Disseminated Intravascular Coagulation)
+- Multi-organ failure
+- Need for ICU management
