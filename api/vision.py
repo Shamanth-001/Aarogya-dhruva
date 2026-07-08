@@ -64,10 +64,23 @@ def _get_onnx_session():
         return _onnx_session
     _onnx_checked = True
     if not os.path.exists(ONNX_MODEL_PATH):
-        logger.info(
-            "No trained ONNX model at %s. Using color-based pallor analysis.",
-            ONNX_MODEL_PATH,
-        )
+        # Detect an orphaned external-weights file (.onnx.data) whose main
+        # .onnx graph file is missing — a common sign of an incomplete
+        # export or a graph file excluded from version control.
+        if os.path.exists(ONNX_MODEL_PATH + ".data"):
+            logger.warning(
+                "Found external weights file %s.data but the main ONNX graph "
+                "file %s is missing. The model cannot be loaded without it — "
+                "re-export via models/vit_anemia/train_vit.py. "
+                "Falling back to color-based pallor analysis.",
+                ONNX_MODEL_PATH,
+                ONNX_MODEL_PATH,
+            )
+        else:
+            logger.info(
+                "No trained ONNX model at %s. Using color-based pallor analysis.",
+                ONNX_MODEL_PATH,
+            )
         return None
     try:
         import onnxruntime as ort

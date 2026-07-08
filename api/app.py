@@ -91,10 +91,34 @@ def ml_predict(age, systolic_bp, diastolic_bp, blood_sugar=8.0, body_temp=98.0, 
     
     return triage, prob_dict, risk_label
 
+from contextlib import asynccontextmanager
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    """Ingest the MoHFW guidelines corpus into ChromaDB at startup."""
+    try:
+        from rag.ingest_mohfw import ingest_guidelines
+        count = ingest_guidelines()
+        if count > 0:
+            _component_status["rag_chromadb"] = f"active ({count} chunks)"
+            logger.info("RAG startup ingestion complete: %d chunks.", count)
+        else:
+            _component_status["rag_chromadb"] = (
+                "keyword_fallback (chromadb unavailable — using keyword search over real corpus)"
+            )
+            logger.warning("ChromaDB ingestion unavailable. Using keyword fallback over the real corpus.")
+    except Exception as e:
+        logger.warning("RAG startup ingestion failed: %s", e)
+        _component_status["rag_chromadb"] = f"ingest_failed: {e}"
+    yield
+
+
 app = FastAPI(
     title="Aarogya-Dhruva — Real Offline Triage API",
     description="End-to-end maternal health triage: Rule Engine + RAG + LLM + XAI",
     version="1.0.0",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(
@@ -157,29 +181,22 @@ def rag_retrieve(query: str, k: int = 3) -> List[str]:
     Uses ChromaDB semantic search when available; otherwise falls back to a
     keyword search over the SAME real corpus file (never a hardcoded list).
     """
-    from rag.ingest_mohfw import rag_retrieve as real_rag_retrieve
+    from rag.ingest_mohfw import rag_retrieve as real_rag_retrieve, _get_collection
 
     try:
         results = real_rag_retrieve(query, k=k)
-        _component_status["rag_chromadb"] = "active"
+        collection = _get_collection()
+        if collection == "UNAVAILABLE" or collection.count() == 0:
+            _component_status["rag_chromadb"] = (
+                "keyword_fallback (chromadb unavailable — using keyword search over real corpus)"
+            )
+        else:
+            _component_status["rag_chromadb"] = f"active ({collection.count()} chunks)"
         return results
     except Exception as e:
         logger.error("RAG retrieval failed: %s", e)
         _component_status["rag_chromadb"] = f"error: {e}"
         return []
-
-
-@app.on_event("startup")
-def _startup_ingest_rag() -> None:
-    """Ingest the MoHFW guidelines corpus into ChromaDB at startup."""
-    try:
-        from rag.ingest_mohfw import ingest_guidelines
-        count = ingest_guidelines()
-        _component_status["rag_chromadb"] = f"active ({count} chunks)"
-        logger.info("RAG startup ingestion complete: %d chunks.", count)
-    except Exception as e:
-        logger.warning("RAG startup ingestion failed: %s", e)
-        _component_status["rag_chromadb"] = f"ingest_failed: {e}"
 
 
 # ---------------------------------------------------------------------------
