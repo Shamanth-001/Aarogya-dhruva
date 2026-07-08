@@ -1,15 +1,17 @@
 """
 Tests for AAROGYA-DHRUVA RAG Pipeline
 ======================================
-Tests the keyword-based offline RAG retrieval.
-Does NOT require sentence-transformers or FAISS (tests the API fallback).
+Tests retrieval over the REAL MoHFW guidelines corpus.
+Uses ChromaDB semantic search when available, otherwise the keyword
+fallback — both operate on the same real corpus file.
 
 Run:
     pytest tests/test_rag.py -v
 """
 
 import pytest
-from api.app import rag_retrieve, RAG_KB
+from api.app import rag_retrieve
+from rag.ingest_mohfw import _load_corpus_chunks
 
 
 class TestRAGRetrieval:
@@ -49,8 +51,9 @@ class TestRAGRetrieval:
         assert isinstance(results, list)
         assert len(results) > 0
 
-    def test_rag_kb_has_minimum_chunks(self):
-        """Knowledge base should have meaningful content."""
-        assert len(RAG_KB) >= 4
-        for chunk in RAG_KB:
-            assert len(chunk) > 20  # Each chunk should have minimum character length
+    def test_corpus_has_minimum_chunks(self):
+        """The real MoHFW corpus should chunk into meaningful content."""
+        chunks = _load_corpus_chunks()
+        assert len(chunks) >= 4
+        for chunk in chunks:
+            assert len(chunk["text"]) > 20  # Each chunk should have minimum length

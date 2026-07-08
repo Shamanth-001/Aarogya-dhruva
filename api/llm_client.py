@@ -193,6 +193,7 @@ def _call_ollama(system_prompt: str, user_prompt: str, rule_risk: str) -> Dict[s
                 "referral_needed": parsed.get("referral_needed", rule_risk == "RED"),
                 "referral_level": parsed.get("referral_level", "FRU" if rule_risk == "RED" else "PHC"),
                 "method": f"ollama:{OLLAMA_MODEL}",
+                "is_llm": True,
                 "raw_response": raw_text[:500],
             }
     except json.JSONDecodeError:
@@ -208,6 +209,7 @@ def _call_ollama(system_prompt: str, user_prompt: str, rule_risk: str) -> Dict[s
         "referral_needed": rule_risk == "RED",
         "referral_level": "FRU" if rule_risk == "RED" else "None",
         "method": f"ollama:{OLLAMA_MODEL} (raw)",
+        "is_llm": True,
         "raw_response": raw_text[:500],
     }
 
@@ -218,7 +220,13 @@ def _template_fallback(
     flags: List[str],
     rag_context: List[str],
 ) -> Dict[str, Any]:
-    """Generate structured LLM-like response from templates when Ollama is unavailable."""
+    """
+    Deterministic RULE-BASED clinical guidance used when Ollama is unavailable.
+
+    This is NOT LLM output. It derives management steps directly from the
+    patient's actual vitals and MoHFW protocol thresholds, and is labeled
+    as such in the response (`is_llm: False`, `method: rule_based_protocol`).
+    """
     bp_sys = patient_data.get("bp_systolic", 120)
     bp_dia = patient_data.get("bp_diastolic", 80)
     hb = patient_data.get("hemoglobin_reported")
@@ -258,10 +266,11 @@ def _template_fallback(
             "reasoning_en": reasoning_en,
             "reasoning_kn": reasoning_kn,
             "management_steps": steps,
-            "confidence": 0.95,
+            "confidence": None,
             "referral_needed": True,
             "referral_level": "FRU/District Hospital",
-            "method": "template-engine (Ollama unavailable)",
+            "method": "rule_based_protocol (Ollama unavailable — not LLM output)",
+            "is_llm": False,
         }
 
     elif risk == "YELLOW":
@@ -283,10 +292,11 @@ def _template_fallback(
             "reasoning_en": reasoning_en,
             "reasoning_kn": reasoning_kn,
             "management_steps": steps,
-            "confidence": 0.85,
+            "confidence": None,
             "referral_needed": False,
             "referral_level": "PHC",
-            "method": "template-engine (Ollama unavailable)",
+            "method": "rule_based_protocol (Ollama unavailable — not LLM output)",
+            "is_llm": False,
         }
 
     else:
@@ -299,8 +309,9 @@ def _template_fallback(
                 "Schedule next ANC visit as per schedule",
                 "Counsel on nutrition and danger signs",
             ],
-            "confidence": 0.9,
+            "confidence": None,
             "referral_needed": False,
             "referral_level": "None",
-            "method": "template-engine (Ollama unavailable)",
+            "method": "rule_based_protocol (Ollama unavailable — not LLM output)",
+            "is_llm": False,
         }

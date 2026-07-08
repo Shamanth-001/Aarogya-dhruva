@@ -119,12 +119,56 @@ def test_triage_endpoint_critical(client):
     assert "explanation_kn" in data["explanation"]
 
 
-def test_vision_anemia_endpoint(client):
-    # Mocking file upload
-    files = {"file": ("eye_conjunctiva_severe.jpg", b"fake_image_bytes", "image/jpeg")}
+def _make_image_bytes(color) -> bytes:
+    """Create a real in-memory JPEG of a solid color."""
+    import io
+    from PIL import Image
+
+    img = Image.new("RGB", (256, 256), color)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+def test_vision_rejects_non_image(client):
+    """Non-image bytes must be rejected — regardless of filename."""
+    files = {"file": ("severe_anemic_eye.jpg", b"fake_image_bytes", "image/jpeg")}
     response = client.post("/vision/anemia", files=files)
-    assert response.status_code == 200
-    data = response.json()
-    assert data["status"] == "success"
-    assert data["risk_category"] == "RED"
-    assert data["hemoglobin_predicted"] < 7.0
+    assert response.status_code == 400
+
+
+def test_vision_filename_does_not_affect_result(client):
+    """The same image must give the same result whatever it is named."""
+    img = _make_image_bytes((200, 60, 60))
+    r1 = client.post("/vision/anemia", files={"file": ("severe_anemia.jpg", img, "image/jpeg")})
+    r2 = client.post("/vision/anemia", files={"file": ("normal_healthy.jpg", img, "image/jpeg")})
+    assert r1.status_code == 200 and r2.status_code == 200
+    d1, d2 = r1.json(), r2.json()
+    assert d1["risk_category"] == d2["risk_category"]
+    assert d1["label"] == d2["label"]
+
+
+def test_vision_pale_image_flags_anemia(client):
+    """A pale, desaturated image (pallor) should NOT come back GREEN."""
+    from unittest.mock import patch
+    img = _make_image_bytes((225, 220, 218))  # pale, near-gray tissue
+    with patch("api.vision._get_onnx_session", return_value=None):
+        response = client.post("/vision/anemia", files={"file": ("photo.jpg", img, "image/jpeg")})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert data["risk_category"] in ("RED", "YELLOW")
+        assert data["method"] == "color_pallor_analysis"
+
+
+def test_vision_red_image_reads_normal(client):
+    """A strongly red, saturated image (healthy perfusion) should be GREEN."""
+    from unittest.mock import patch
+    img = _make_image_bytes((190, 40, 45))  # well-perfused red tissue
+    with patch("api.vision._get_onnx_session", return_value=None):
+        response = client.post("/vision/anemia", files={"file": ("photo.jpg", img, "image/jpeg")})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["status"] == "success"
+        assert data["risk_category"] == "GREEN"
+        assert data["method"] == "color_pallor_analysis"
