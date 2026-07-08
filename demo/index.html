@@ -28,22 +28,18 @@
                 </div>
                 <div class="connection-status">
                     <div class="mode-toggle-container">
-                        <label class="switch">
-                            <input type="checkbox" id="api-toggle">
-                            <span class="slider round"></span>
-                        </label>
-                        <span id="mode-label">Offline Simulation</span>
+                        <span id="mode-label">Live API</span>
                     </div>
                     <div class="status-badge connected" id="connection-badge">
                         <span class="pulse-dot"></span>
-                        <span id="status-text">Ready</span>
+                        <span id="status-text">Connecting...</span>
                     </div>
                 </div>
             </div>
             <p class="subtitle">ASHA Maternal Health Triage · AI-Powered · Offline First</p>
             <div class="tech-badges">
                 <span class="badge">🤖 GradientBoosting (UCI Dataset)</span>
-                <span class="badge">👁️ MobileViT Anemia</span>
+                <span class="badge">👁️ Image Pallor Analysis</span>
                 <span class="badge">📚 ChromaDB RAG</span>
                 <span class="badge">📊 SHAP Explainability</span>
                 <span class="badge">🔒 Offline-First</span>
@@ -109,11 +105,6 @@
                                 <span class="drop-icon">📷</span>
                                 <span class="drop-text">Click to Capture or Select Image</span>
                             </div>
-                            
-                            <div class="preset-images">
-                                <button type="button" class="preset-btn" onclick="selectPreset('severe')">Sample: Severe Anemia</button>
-                                <button type="button" class="preset-btn" onclick="selectPreset('normal')">Sample: Normal Eye</button>
-                            </div>
                         </div>
                     </div>
 
@@ -145,7 +136,7 @@
                             </div>
                         </div>
                         <div class="referral-alert-btn" id="sms-btn-container" style="display: none;">
-                            <button class="sms-referral-btn" onclick="sendMockSMS()">🚨 Send Referral SMS</button>
+                            <button class="sms-referral-btn" onclick="sendReferralSMS()">🚨 Send Referral SMS</button>
                         </div>
                     </div>
 
@@ -182,23 +173,22 @@
 
                     <!-- GradCAM Heatmap Output -->
                     <div class="card glass-card margin-top" id="gradcam-card" style="display: none;">
-                        <h4 class="section-title">MobileViT GradCAM Feature Activation</h4>
+                        <h4 class="section-title">Anemia Image Screening Result</h4>
                         <div class="gradcam-container">
                             <div class="gradcam-viewer">
-                                <img id="gradcam-image" src="" alt="Eye conjunctiva screen">
-                                <canvas id="gradcam-overlay"></canvas>
+                                <img id="gradcam-image" src="" alt="Uploaded conjunctiva image">
                             </div>
                             <div class="gradcam-metrics">
-                                <h5>Eye Screening Output:</h5>
+                                <h5>Screening Output:</h5>
                                 <div class="metric-row">
-                                    <span>Predicted Hemoglobin:</span>
-                                    <strong id="gradcam-hb">6.4 g/dL</strong>
+                                    <span>Estimated Hemoglobin:</span>
+                                    <strong id="gradcam-hb">—</strong>
                                 </div>
                                 <div class="metric-row">
                                     <span>Anemia Category:</span>
-                                    <span class="status-pill status-red" id="gradcam-risk">Severe</span>
+                                    <span class="status-pill" id="gradcam-risk">—</span>
                                 </div>
-                                <p class="gradcam-desc">The heatmap highlights the conjunctival pallor zone, which correlates with low hemoglobin levels in clinical validation.</p>
+                                <p class="gradcam-desc"></p>
                             </div>
                         </div>
                     </div>

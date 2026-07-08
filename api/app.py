@@ -499,3 +499,14 @@ def ingest_rag() -> Dict[str, Any]:
         return {"status": "success", "chunks_ingested": count}
     except Exception as e:
         return {"status": "error", "message": str(e)}
+
+
+# ---------------------------------------------------------------------------
+# Serve the ASHA dashboard UI (demo/) from the same server, so the whole
+# system runs end to end on one port with no cross-origin setup.
+# ---------------------------------------------------------------------------
+_demo_dir = Path(__file__).resolve().parent.parent / "demo"
+if _demo_dir.is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=str(_demo_dir), html=True), name="dashboard")

@@ -75,24 +75,58 @@ Ensure Python 3.10+ is installed on your system. Run the setup shell script to c
 Or manually configure:
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements-dev.txt
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
 ### 2. Run the Unit Test Suite
-Execute the pytest suite to verify all APIs, RAG, and XAI functions:
+Execute the pytest suite to verify all APIs, RAG, vision, and XAI functions:
 ```bash
-.venv\Scripts\pytest -v
+pytest -v
 ```
 
-### 3. Launch the Backend API
+### 3. Launch the Backend API + Dashboard
 Start the FastAPI server locally:
 ```bash
-.venv\Scripts\python -m uvicorn api.app:app --reload --port 8000
+python -m uvicorn api.app:app --reload --port 8000
 ```
-Open `http://localhost:8000/docs` in your browser to inspect endpoints.
+- `http://localhost:8000/` — the ASHA triage dashboard (served by the API; the UI is a thin client with **no client-side simulation**)
+- `http://localhost:8000/docs` — interactive API documentation
 
-### 4. Open the Web Dashboard
-Open the index file inside your browser to view the interactive triage console:
-`aarogya-dhruva/demo/index.html`
-You can run it fully in-browser offline or toggle the connection to your running FastAPI local server!
+At startup the server automatically ingests the real MoHFW guidelines corpus (`data/mohfw_guidelines_corpus.txt`) into ChromaDB for semantic retrieval.
+
+## What Is Real vs. What Requires Setup
+
+Every response from the API is labeled with the `method` actually used — nothing pretends to be a model it isn't.
+
+| Component | Works out of the box | Notes |
+|---|---|---|
+| ML risk model (GradientBoosting, UCI n=1014) | Yes | Real trained model at `models/risk_classifier.joblib`; retrain with `training/train_risk_classifier.py` |
+| Rule-based clinical override engine | Yes | Deterministic MoHFW thresholds; can never be downgraded |
+| RAG retrieval | Yes | ChromaDB semantic search over the real corpus; keyword fallback also uses the same real corpus file |
+| Vision anemia screening | Yes (heuristic) | Deterministic color-pallor analysis of the **actual uploaded pixels**; rejects non-images; filenames are ignored. Train a real MobileViT model for neural inference (below) |
+| LLM clinical reasoning (Phi-3) | Requires Ollama | Without Ollama, responses use a clearly-labeled rule-based protocol generator (`is_llm: false`) |
+
+### Enable Real LLM Reasoning (Ollama + Phi-3)
+```bash
+# 1. Install Ollama: https://ollama.com/download
+# 2. Pull the model
+ollama pull phi3:mini
+# 3. Ollama serves on localhost:11434 automatically; the API detects it.
+# Optional overrides:
+export OLLAMA_URL=http://localhost:11434
+export OLLAMA_MODEL=phi3:mini
+```
+
+### Enable Real Neural Vision Inference (MobileViT)
+The repo does not ship trained vision weights. To enable ONNX neural inference:
+```bash
+# 1. Obtain a labeled conjunctiva dataset, organized as:
+#    dataset/{normal,mild_moderate,severe}/*.jpg
+#    (e.g. the public "Eyes Defy Anemia" / CP-AnemiC datasets)
+# 2. Train and export:
+python models/vit_anemia/train_vit.py --data-dir /path/to/dataset
+# This produces models/vit_anemia/mobilevit_anemia_int8.onnx,
+# which the API picks up automatically on next start.
+```
+Until then, the API uses the labeled color-pallor heuristic on real image pixels.
