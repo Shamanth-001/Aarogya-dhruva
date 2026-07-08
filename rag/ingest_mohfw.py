@@ -211,26 +211,36 @@ def rag_retrieve(query: str, k: int = 3) -> List[str]:
 
 
 # ---------------------------------------------------------------------------
-# Keyword Fallback (works without any dependencies)
+# Keyword Fallback over the REAL corpus (works without embedding dependencies)
 # ---------------------------------------------------------------------------
-FALLBACK_KB = [
-    "MoHFW: If BP ≥ 140/90 mmHg after 20 weeks with proteinuria or danger signs (headache, blurred vision), diagnose preeclampsia. Administer MgSO4. Refer to FRU immediately.",
-    "MoHFW: Severe Anemia — Hb < 7 g/dL is a medical emergency. Requires urgent referral for IV iron or blood transfusion. Moderate anemia (Hb 7-9.9) needs increased IFA and dietary counseling.",
-    "MoHFW: Any vaginal bleeding during pregnancy is a danger sign. Do NOT perform vaginal examination. Lay patient flat, keep warm, start IV fluids if possible, refer immediately.",
-    "LaQshya Triage: RED = severe preeclampsia, eclampsia, severe anemia, PPH, obstructed labor. YELLOW = mild preeclampsia, moderate anemia, prolonged labor. GREEN = low-risk normal progress.",
-    "MoHFW: Danger signs requiring immediate referral — vaginal bleeding, convulsions/fits, severe headache, blurred vision, high fever, reduced fetal movement, premature rupture of membranes, severe abdominal pain.",
-]
+_corpus_chunks_cache: Optional[List[Dict[str, str]]] = None
+
+
+def _load_corpus_chunks() -> List[Dict[str, str]]:
+    """Load and chunk the real MoHFW corpus file (cached)."""
+    global _corpus_chunks_cache
+    if _corpus_chunks_cache is None:
+        corpus_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)), "data", "mohfw_guidelines_corpus.txt"
+        )
+        if not os.path.exists(corpus_path):
+            raise FileNotFoundError(f"MoHFW corpus file not found: {corpus_path}")
+        with open(corpus_path, "r", encoding="utf-8") as f:
+            _corpus_chunks_cache = chunk_text(f.read())
+    return _corpus_chunks_cache
+
 
 def _keyword_fallback(query: str, k: int = 3) -> List[str]:
-    """Simple keyword-based retrieval when ChromaDB is unavailable."""
+    """Keyword-based retrieval over the REAL corpus when ChromaDB is unavailable."""
+    chunks = _load_corpus_chunks()
     query_words = set(w.lower() for w in query.replace("/", " ").split() if len(w) > 2)
     scored = []
-    for chunk in FALLBACK_KB:
-        chunk_lower = chunk.lower()
+    for chunk in chunks:
+        chunk_lower = chunk["text"].lower()
         score = sum(1 for w in query_words if w in chunk_lower)
-        scored.append((score, chunk))
+        scored.append((score, chunk["text"]))
     scored.sort(key=lambda x: x[0], reverse=True)
-    return [chunk for _, chunk in scored[:k]]
+    return [text for _, text in scored[:k]]
 
 
 # ---------------------------------------------------------------------------

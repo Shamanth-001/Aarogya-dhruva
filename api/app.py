@@ -18,8 +18,6 @@ Endpoints:
 from __future__ import annotations
 
 import logging
-import os
-import io
 from pathlib import Path
 from typing import List, Optional, Tuple, Dict, Any
 
@@ -116,6 +114,15 @@ class TriageRequest(BaseModel):
     bp_systolic: int = Field(..., ge=50, le=250, description="Systolic blood pressure")
     bp_diastolic: int = Field(..., ge=30, le=160, description="Diastolic blood pressure")
     hemoglobin_reported: Optional[float] = Field(None, ge=2.0, le=20.0)
+    blood_sugar: Optional[float] = Field(
+        None, ge=2.0, le=30.0, description="Blood sugar in mmol/L (optional; measured value)"
+    )
+    body_temp: Optional[float] = Field(
+        None, ge=95.0, le=106.0, description="Body temperature in °F (optional; measured value)"
+    )
+    heart_rate: Optional[int] = Field(
+        None, ge=30, le=200, description="Heart rate in bpm (optional; measured value)"
+    )
     symptoms_kn: Optional[str] = Field(None, description="Symptoms in Kannada")
     symptoms_en: Optional[str] = Field(None, description="Symptoms in English")
     prev_complications: List[str] = Field(default_factory=list)
@@ -142,39 +149,37 @@ _component_status = {
 
 
 # ---------------------------------------------------------------------------
-# RAG Knowledge Base (real ChromaDB)
+# RAG Retrieval (real ChromaDB over the MoHFW corpus — see rag/ingest_mohfw.py)
 # ---------------------------------------------------------------------------
-# Keep a small fallback KB for backward compatibility with tests
-RAG_KB = [
-    "MoHFW Guideline: Maternal Hypertension (Preeclampsia/Eclampsia). Diagnose if blood pressure (BP) is >= 140/90 mmHg. Administer Magnesium Sulfate (MgSO4) if fits/eclampsia occur. Refer urgently to First Referral Unit (FRU).",
-    "MoHFW Guideline: Severe Anemia in pregnancy. Hb < 7 g/dL. Requires urgent referral, intravenous iron sucrose or blood transfusion at FRU.",
-    "MoHFW Guideline: Antepartum Hemorrhage (APH). Any vaginal bleeding during pregnancy is a critical danger sign. Refer immediately without vaginal examination.",
-    "LaQshya Guideline: Triage protocol. Red: Severe preeclampsia, eclampsia, severe anemia, PPH. Yellow: Mild preeclampsia, moderate anemia. Green: Low risk normal delivery.",
-]
-
-
 def rag_retrieve(query: str, k: int = 3) -> List[str]:
-    """Retrieve guidelines using real ChromaDB or keyword fallback."""
-    try:
-        from rag.ingest_mohfw import rag_retrieve as real_rag_retrieve
-        results = real_rag_retrieve(query, k=k)
-        if results:
-            _component_status["rag_chromadb"] = "active"
-            return results
-    except Exception as e:
-        logger.warning("Real RAG failed: %s. Using fallback KB.", e)
+    """Retrieve guideline chunks from the real MoHFW corpus.
 
-    # Fallback to simple keyword search on static KB
-    _component_status["rag_chromadb"] = "fallback"
-    if not query:
-        return RAG_KB[:k]
-    query_words = [w.lower() for w in query.replace("/", " ").split() if len(w) > 2]
-    scores = []
-    for chunk in RAG_KB:
-        score = sum(1 for w in query_words if w in chunk.lower())
-        scores.append((score, chunk))
-    scores.sort(key=lambda x: x[0], reverse=True)
-    return [c for _, c in scores[:k]]
+    Uses ChromaDB semantic search when available; otherwise falls back to a
+    keyword search over the SAME real corpus file (never a hardcoded list).
+    """
+    from rag.ingest_mohfw import rag_retrieve as real_rag_retrieve
+
+    try:
+        results = real_rag_retrieve(query, k=k)
+        _component_status["rag_chromadb"] = "active"
+        return results
+    except Exception as e:
+        logger.error("RAG retrieval failed: %s", e)
+        _component_status["rag_chromadb"] = f"error: {e}"
+        return []
+
+
+@app.on_event("startup")
+def _startup_ingest_rag() -> None:
+    """Ingest the MoHFW guidelines corpus into ChromaDB at startup."""
+    try:
+        from rag.ingest_mohfw import ingest_guidelines
+        count = ingest_guidelines()
+        _component_status["rag_chromadb"] = f"active ({count} chunks)"
+        logger.info("RAG startup ingestion complete: %d chunks.", count)
+    except Exception as e:
+        logger.warning("RAG startup ingestion failed: %s", e)
+        _component_status["rag_chromadb"] = f"ingest_failed: {e}"
 
 
 # ---------------------------------------------------------------------------
@@ -271,12 +276,36 @@ def rule_based_triage(req: TriageRequest) -> Tuple[str, List[str], float]:
 # ---------------------------------------------------------------------------
 # API Endpoints
 # ---------------------------------------------------------------------------
+_training_metrics_cache: Optional[Dict[str, Any]] = None
+
+
+def _load_training_metrics() -> Dict[str, Any]:
+    """Load real training metrics from training/metrics/training_summary.json."""
+    global _training_metrics_cache
+    if _training_metrics_cache is None:
+        import json
+        summary_path = (
+            Path(__file__).resolve().parent.parent
+            / "training" / "metrics" / "training_summary.json"
+        )
+        try:
+            with open(summary_path, "r", encoding="utf-8") as f:
+                _training_metrics_cache = json.load(f)
+        except Exception as e:
+            logger.warning("Could not load training metrics: %s", e)
+            _training_metrics_cache = {}
+    return _training_metrics_cache
+
+
 @app.get("/health")
 def health_check() -> Dict[str, Any]:
     """Return detailed component health status."""
     # Check ML model
     if _load_ml_model():
-        _component_status["ml_risk_model"] = "loaded (GradientBoosting, UCI dataset, 87.2% accuracy)"
+        metrics = _load_training_metrics()
+        acc = metrics.get("metrics", {}).get("accuracy")
+        acc_str = f"{acc * 100:.1f}% test accuracy" if acc else "metrics unavailable"
+        _component_status["ml_risk_model"] = f"loaded ({metrics.get('model_type', 'gradient_boosting')}, {acc_str})"
     else:
         _component_status["ml_risk_model"] = "not_loaded (run training/train_risk_classifier.py)"
 
@@ -288,13 +317,13 @@ def health_check() -> Dict[str, Any]:
     except Exception:
         _component_status["llm_ollama"] = "not_available"
 
+    metrics = _load_training_metrics()
     return {
         "status": "healthy",
-        "version": "2.0.0 (real ML + real data)",
+        "version": "2.1.0",
         "components": _component_status,
         "offline": True,
-        "dataset": "UCI Maternal Health Risk (n=1014)",
-        "models_loaded": ["gradient_boosting_classifier", "rule_engine", "rag_chromadb", "xai_shap"],
+        "dataset": f"{metrics.get('dataset', 'unknown')} (n={metrics.get('n_samples', '?')})",
     }
 
 
@@ -306,14 +335,27 @@ def triage(req: TriageRequest) -> TriageResponse:
     ml_triage = None
     ml_probs = None
     ml_risk_label = None
+    # Clinically normal reference values used ONLY for unmeasured optional
+    # vitals (documented in the response as assumed). Normal random blood
+    # sugar in pregnancy is < 7.8 mmol/L; 6.5 is a neutral normal reference.
+    assumed_vitals = {}
+    bs = req.blood_sugar
+    if bs is None:
+        bs, assumed_vitals["blood_sugar"] = 6.5, 6.5
+    temp = req.body_temp
+    if temp is None:
+        temp, assumed_vitals["body_temp"] = 98.0, 98.0
+    hr = req.heart_rate
+    if hr is None:
+        hr, assumed_vitals["heart_rate"] = 76, 76
     try:
         ml_triage, ml_probs, ml_risk_label = ml_predict(
             age=req.age,
             systolic_bp=req.bp_systolic,
             diastolic_bp=req.bp_diastolic,
-            blood_sugar=8.0,  # default if not provided
-            body_temp=98.0,
-            heart_rate=76,
+            blood_sugar=bs,
+            body_temp=temp,
+            heart_rate=hr,
         )
         if ml_triage:
             _component_status["ml_risk_model"] = "active"
@@ -380,13 +422,15 @@ def triage(req: TriageRequest) -> TriageResponse:
 
     # Add ML model info to explanation
     if ml_probs:
+        metrics = _load_training_metrics()
         explanation["ml_model"] = {
             "prediction": ml_risk_label,
             "triage": ml_triage,
             "probabilities": ml_probs,
-            "dataset": "UCI Maternal Health Risk (n=1014)",
-            "model_type": "GradientBoosting",
-            "accuracy": "87.2%",
+            "dataset": f"{metrics.get('dataset', 'UCI Maternal Health Risk')} (n={metrics.get('n_samples', '?')})",
+            "model_type": metrics.get("model_type", "gradient_boosting"),
+            "accuracy": f"{metrics.get('metrics', {}).get('accuracy', 0) * 100:.1f}%",
+            "assumed_vitals": assumed_vitals or None,
         }
 
     # Merge LLM reasoning into explanation if available
@@ -417,64 +461,32 @@ def triage(req: TriageRequest) -> TriageResponse:
 
 @app.post("/vision/anemia")
 def detect_anemia(file: UploadFile = File(...)) -> Dict[str, Any]:
-    """Anemia screening from eye conjunctiva image."""
-    filename = file.filename.lower() if file.filename else ""
+    """
+    Anemia screening from an eye-conjunctiva / palm image.
 
-    # Try real ONNX model first
-    onnx_path = os.getenv("VIT_MODEL_PATH", "./models/vit_anemia/mobilevit_anemia_int8.onnx")
-    if os.path.exists(onnx_path):
-        try:
-            import onnxruntime as ort
-            import numpy as np
-            from PIL import Image
+    Analyzes the ACTUAL uploaded pixels — never the filename. Uses a trained
+    ONNX model when one is available, otherwise a deterministic color-based
+    pallor analysis. Rejects non-image uploads.
+    """
+    from api.vision import analyze_anemia_image, InvalidImageError
 
-            _component_status["vit_onnx"] = "loaded"
-            image_bytes = file.file.read()
-            image = Image.open(io.BytesIO(image_bytes)).convert("RGB").resize((256, 256))
-            img_array = np.array(image, dtype=np.float32) / 255.0
-            img_array = np.transpose(img_array, (2, 0, 1))  # CHW
-            img_array = np.expand_dims(img_array, axis=0)  # BCHW
+    image_bytes = file.file.read()
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="Empty file upload.")
 
-            session = ort.InferenceSession(onnx_path)
-            input_name = session.get_inputs()[0].name
-            outputs = session.run(None, {input_name: img_array})
-            probabilities = outputs[0][0]
+    try:
+        result = analyze_anemia_image(image_bytes)
+    except InvalidImageError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:  # pragma: no cover - unexpected failures
+        logger.exception("Vision analysis failed")
+        raise HTTPException(status_code=500, detail=f"Vision analysis failed: {e}")
 
-            class_idx = int(np.argmax(probabilities))
-            labels = {0: "Normal", 1: "Mild/Moderate Anemia", 2: "Severe Anemia"}
-            hb_estimates = {0: 12.5, 1: 9.2, 2: 6.4}
-            risk_map = {0: "GREEN", 1: "YELLOW", 2: "RED"}
-
-            return {
-                "status": "success",
-                "model": "MobileViT ONNX (real inference)",
-                "hemoglobin_predicted": hb_estimates[class_idx],
-                "risk_category": risk_map[class_idx],
-                "label": labels[class_idx],
-                "confidence": float(np.max(probabilities)),
-                "probabilities": {labels[i]: float(probabilities[i]) for i in range(3)},
-                "gradcam_heatmap_available": True,
-            }
-        except Exception as e:
-            logger.warning("ONNX inference failed: %s. Using simulation.", e)
-
-    # Simulation fallback (based on filename hints)
-    _component_status["vit_onnx"] = "simulation (model not trained yet)"
-    if "severe" in filename or "anemic" in filename:
-        hb, risk, label = 6.4, "RED", "Severe Anemia"
-    elif "mild" in filename or "moderate" in filename:
-        hb, risk, label = 9.2, "YELLOW", "Mild/Moderate Anemia"
-    else:
-        hb, risk, label = 12.5, "GREEN", "Normal"
-
-    return {
-        "status": "success",
-        "model": "simulation (train MobileViT to enable real inference)",
-        "hemoglobin_predicted": hb,
-        "risk_category": risk,
-        "label": label,
-        "gradcam_heatmap_available": True,
-    }
+    _component_status["vit_onnx"] = (
+        "onnx_model_active" if result.get("method") == "onnx_mobilevit"
+        else "color_pallor_analysis (no trained ONNX model present)"
+    )
+    return result
 
 
 @app.post("/rag/ingest")
